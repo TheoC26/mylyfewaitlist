@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["B3877GM4K3.com.theo-c.mylyfeapp"],
+        "components": [
+          { "/": "/c/*", "comment": "Circle invite links" },
+          { "/": "/profile/*", "comment": "Shared profiles" }
+        ]
+      }
+    ]
+  }
+}
