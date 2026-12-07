@@ -1,7 +1,9 @@
 "use client";
 import Footer from "@/components/Footer";
 import {
+  BUSINESS_ADDRESS,
   CONTACT_EMAIL,
+  INCORPORATION_STATE,
   LAST_UPDATED,
   MIN_AGE,
   PROVIDER_LEGAL,
@@ -81,10 +83,10 @@ const Privacy = () => {
         <H2>1. Who we are</H2>
         <P>
           {SERVICE_NAME} (the &quot;Service&quot;) is operated by{" "}
-          <strong>{PROVIDER_LEGAL}</strong>, an individual sole proprietor
-          located in the United States. {SERVICE_NAME} is not currently
-          incorporated. References to &quot;we,&quot; &quot;our,&quot; and
-          &quot;us&quot; in this policy mean that individual.
+          <strong>{PROVIDER_LEGAL}</strong>, a {INCORPORATION_STATE}{" "}
+          corporation based at{" "}
+          {BUSINESS_ADDRESS}. References to &quot;we,&quot; &quot;our,&quot;
+          and &quot;us&quot; in this policy mean {PROVIDER_LEGAL}
         </P>
         <P>
           You can reach us at any time at{" "}
@@ -589,6 +591,10 @@ const Privacy = () => {
           >
             {CONTACT_EMAIL}
           </a>
+          <br />
+          {PROVIDER_LEGAL}
+          <br />
+          {BUSINESS_ADDRESS}
         </P>
       </div>
       <Footer />

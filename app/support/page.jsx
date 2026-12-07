@@ -1,6 +1,7 @@
 "use client";
 import FAQs from "@/components/FAQs";
 import Footer from "@/components/Footer";
+import { CONTACT_EMAIL } from "@/lib/legal";
 import Image from "next/image";
 import Link from "next/link";
 import React from "react";
@@ -43,8 +44,14 @@ const Support = () => {
       <section className=" max-w-5xl mx-auto px-6">
         <h1 className="text-3xl font-bold mb-5">Support</h1>
         <p className="text-lg mb-16">
-          If you have any questions or need help, please contact us at
-          team.mylyfe@gmail.com
+          If you have any questions or need help, email us at{" "}
+          <a
+            href={`mailto:${CONTACT_EMAIL}`}
+            className="text-blue-600 underline"
+          >
+            {CONTACT_EMAIL}
+          </a>
+          .
         </p>
       </section>
       <FAQs faqs={faqs} />

@@ -39,7 +39,7 @@ export default function UnsubscribePage() {
     },
     error: {
       title: "Something went wrong.",
-      body: "Refresh in a moment, or email team.mylyfe@gmail.com and we'll take care of it.",
+      body: "Refresh in a moment, or email theo@mylyfeapp.com and we'll take care of it.",
     },
   }[status];
 
