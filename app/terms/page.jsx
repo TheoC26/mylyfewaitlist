@@ -2,8 +2,10 @@
 import Footer from "@/components/Footer";
 import {
   ARBITRATION_OPT_OUT_DAYS,
+  BUSINESS_ADDRESS,
   CONTACT_EMAIL,
   GOVERNING_STATE,
+  INCORPORATION_STATE,
   LAST_UPDATED,
   LIABILITY_CAP,
   MIN_AGE,
@@ -68,11 +70,11 @@ const Terms = () => {
         <H2>1. Who you are agreeing with</H2>
         <P>
           These Terms of Service (the &quot;Terms&quot;) are a binding agreement
-          between you and <strong>{PROVIDER_LEGAL}</strong>, an individual sole
-          proprietor (&quot;we,&quot; &quot;our,&quot; &quot;us&quot;) who
-          operates the {SERVICE_NAME} mobile application and website (the
-          &quot;Service&quot;). {SERVICE_NAME} is not currently an incorporated
-          entity.
+          between you and <strong>{PROVIDER_LEGAL}</strong>, a{" "}
+          {INCORPORATION_STATE} corporation (&quot;we,&quot; &quot;our,&quot;
+          &quot;us&quot;) that operates the{" "}
+          {SERVICE_NAME} mobile application and website (the
+          &quot;Service&quot;). Our business address is {BUSINESS_ADDRESS}.
         </P>
         <P>
           By creating an account, or by accessing or using the Service, you
@@ -83,9 +85,9 @@ const Terms = () => {
           . If you do not agree, do not use the Service.
         </P>
         <P>
-          We may assign these Terms, in whole, to any company we later form or
-          to a successor that acquires the Service. Your agreement continues on
-          the same terms with that entity, without any further action from you.
+          We may assign these Terms, in whole, to an affiliate or to a successor
+          that acquires the Service. Your agreement continues on the same terms
+          with that company, without any further action from you.
         </P>
 
         <H2>2. Eligibility</H2>
@@ -426,7 +428,8 @@ const Terms = () => {
         <H2>14. Indemnification</H2>
         <P>
           You agree to defend, indemnify, and hold harmless {PROVIDER_LEGAL} and
-          any future entity, successors, contractors, and agents from any
+          its officers, directors, employees, affiliates, successors,
+          contractors, and agents from any
           claims, damages, losses, liabilities, and expenses (including
           reasonable legal fees) arising out of your content, your use of the
           Service, your violation of these Terms, or your violation of any law
@@ -610,8 +613,8 @@ const Terms = () => {
             className="text-blue-600 underline"
           >
             {CONTACT_EMAIL}
-          </a>
-          .
+          </a>{" "}
+          or write to {PROVIDER_LEGAL}, {BUSINESS_ADDRESS}.
         </p>
       </div>
       <Footer />

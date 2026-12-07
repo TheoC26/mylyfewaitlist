@@ -1,3 +1,8 @@
+import {
+  BUSINESS_ADDRESS,
+  CONTACT_EMAIL,
+  PROVIDER_LEGAL,
+} from "@/lib/legal";
 import Link from "next/link";
 import React from "react";
 
@@ -125,9 +130,22 @@ const Footer = () => {
             </svg>
           </Link>
         </div>
-        <p className="mt-8 text-center text-base text-gray-400">
-          © {new Date().getFullYear()} MyLyfe. All rights reserved.
-        </p>
+        <div className="mt-8 text-center text-sm text-gray-400 space-y-1">
+          <p>
+            {PROVIDER_LEGAL} · {BUSINESS_ADDRESS}
+          </p>
+          <p>
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              className="hover:text-gray-600"
+            >
+              {CONTACT_EMAIL}
+            </a>
+          </p>
+          <p className="text-base pt-3">
+            © {new Date().getFullYear()} {PROVIDER_LEGAL} All rights reserved.
+          </p>
+        </div>
       </div>
     </footer>
   );
