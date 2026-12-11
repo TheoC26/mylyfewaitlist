@@ -24,6 +24,7 @@ export default function Bars({
   height = 200,
   initialWidth = 360,
   yLabel,
+  yFormat = compact,
 }) {
   const definition = useMemo(
     () =>
@@ -46,13 +47,13 @@ export default function Bars({
           grid: true,
           axis: {
             label: yLabel,
-            ticks: { count: 3, format: compact },
+            ticks: { count: 3, format: yFormat },
             tickLabels: { fontSize: 11 },
           },
         },
         tooltip,
       }),
-    [rows, xKey, yKey, yLabel],
+    [rows, xKey, yKey, yLabel, yFormat],
   );
 
   return (

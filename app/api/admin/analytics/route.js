@@ -1,98 +1,80 @@
 import { assertAdmin } from "@/lib/adminAuth";
 import { isConfigured } from "@/lib/supabaseAdmin";
-import { aggregate } from "@/lib/analytics/aggregate";
-import { loadSnapshot } from "@/lib/analytics/read";
-import { isValidTimeZone } from "@/lib/analytics/time";
+import { SECTIONS, loadSection } from "@/lib/analytics/read";
+import { fixtureEnabled, loadFixtureSection } from "@/lib/analytics/fixture";
+import { isValidTimeZone, trailingRange } from "@/lib/analytics/time";
 
 /**
- * Product analytics for the admin Overview tab.
+ * Product analytics for the admin Overview tab, one section per request.
  *
- * One endpoint, one payload. Every metric derives from the same six table reads,
- * so splitting this into /kpis and /series would just read the same rows twice
- * and give the dashboard two loading states instead of one.
+ *   GET /api/admin/analytics?section=pulse&days=30&tz=America/New_York
+ *       &population=all&includeDevs=0[&refresh=1]
  *
- * Read-only, aggregates only, no PII. See lib/analytics/read.js.
+ * Each section is one SQL function in Postgres, see lib/analytics/read.js, so
+ * the page asks for all nine at once and draws each as it lands. A slow
+ * section no longer holds up the rest.
+ *
+ * Read-only, aggregates only, no PII.
  */
 
 // The service-role client is Node-only, and a cached response here would be a
-// dashboard that silently stops updating.
+// dashboard that stops updating.
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const DEFAULTS = {
-  days: 30,
-  tz: "America/New_York",
-  powerMinClips: 5,
-  nudgeWindowMin: 10,
-};
-// days=1 is special: it switches the series to hourly buckets over the trailing
-// 24 hours. Everything else stays daily.
-const ALLOWED_DAYS = new Set([1, 7, 30, 90, 365]);
+const DEFAULTS = { days: 30, tz: "America/New_York", population: "all" };
+const ALLOWED_DAYS = new Set([7, 30, 90, 365]);
+const POPULATIONS = new Set(["all", "new", "legacy"]);
 
 const FRESH_MS = 60_000;
 const STALE_MS = 600_000;
-const MAX_ENTRIES = 8;
+// Nine sections times a handful of control combinations. Payloads are a few
+// kilobytes each.
+const MAX_ENTRIES = 120;
 
 /**
- * Stale-while-revalidate, keyed on the normalized params.
+ * Stale-while-revalidate, keyed on the section and its normalized params.
  *
- * Only the derived payload is cached (~50KB), never the raw snapshot — holding
- * tens of thousands of clip rows in a module-level map is a slow memory leak.
- *
- * The shared `inflight` promise matters: without it, two people opening the tab
- * at once, or one person refocusing it repeatedly, would each trigger a full
- * table scan.
+ * The shared `inflight` promise means two people opening the tab at once, or
+ * one person refocusing it, cause one query per section rather than one each.
  */
 const cache = new Map();
-
-function clamp(value, min, max, fallback) {
-  const n = Number(value);
-  return Number.isFinite(n) ? Math.min(max, Math.max(min, Math.trunc(n))) : fallback;
-}
 
 function parseParams(url) {
   const q = url.searchParams;
 
-  const rawDays = q.get("days");
+  const section = q.get("section");
+  if (!SECTIONS.includes(section)) return { error: "invalid_section" };
+
   let days = DEFAULTS.days;
-  if (rawDays === "all") days = "all";
-  else if (rawDays != null) {
-    const n = Number(rawDays);
-    if (!ALLOWED_DAYS.has(n)) return { error: "invalid_days" };
-    days = n;
+  if (q.get("days") != null) {
+    days = Number(q.get("days"));
+    if (!ALLOWED_DAYS.has(days)) return { error: "invalid_days" };
   }
 
   const tz = q.get("tz") ?? DEFAULTS.tz;
   if (!isValidTimeZone(tz)) return { error: "invalid_timezone" };
 
+  const population = q.get("population") ?? DEFAULTS.population;
+  if (!POPULATIONS.has(population)) return { error: "invalid_population" };
+
   return {
-    params: {
-      days,
-      tz,
-      includeDevs: q.get("includeDevs") === "1",
-      powerMinClips: clamp(
-        q.get("powerMinClips") ?? DEFAULTS.powerMinClips,
-        1,
-        50,
-        DEFAULTS.powerMinClips,
-      ),
-      nudgeWindowMin: clamp(
-        q.get("nudgeWindowMin") ?? DEFAULTS.nudgeWindowMin,
-        1,
-        120,
-        DEFAULTS.nudgeWindowMin,
-      ),
-    },
+    section,
+    params: { days, tz, population, includeDevs: q.get("includeDevs") === "1" },
     refresh: q.get("refresh") === "1",
   };
 }
 
-async function compute(params) {
+async function compute(section, params) {
   const startedAt = Date.now();
-  const snapshot = await loadSnapshot();
-  const payload = aggregate(snapshot, { ...params, now: new Date() });
+  const fixture = fixtureEnabled();
+  const data = fixture
+    ? await loadFixtureSection(section, params)
+    : await loadSection(section, { ...params, ...trailingRange(params.days, params.tz) });
   return {
-    ...payload,
+    section,
+    data,
+    fixture,
     generatedAt: new Date().toISOString(),
     computeMs: Date.now() - startedAt,
   };
@@ -112,7 +94,7 @@ function evictOldest() {
   }
 }
 
-async function load(key, params, refresh) {
+async function load(key, section, params, refresh) {
   const entry = cache.get(key);
   const age = entry ? Date.now() - entry.at : Infinity;
 
@@ -121,16 +103,15 @@ async function load(key, params, refresh) {
   }
 
   if (entry && !refresh && age < STALE_MS) {
-    // Serve the stale copy now, refresh behind it. One shared promise so N
-    // concurrent callers cause one scan.
+    // Serve the stale copy now and refresh behind it, once.
     if (!entry.inflight) {
-      entry.inflight = compute(params)
+      entry.inflight = compute(section, params)
         .then((payload) => {
           cache.set(key, { payload, at: Date.now(), inflight: null });
           evictOldest();
         })
         .catch((err) => {
-          console.error("[analytics] background refresh failed:", err.message);
+          console.error(`[analytics] background refresh of ${section} failed:`, err.message);
           entry.inflight = null;
         });
     }
@@ -143,7 +124,7 @@ async function load(key, params, refresh) {
     if (fresh) return { payload: fresh.payload, cacheAgeMs: Date.now() - fresh.at };
   }
 
-  const payload = await compute(params);
+  const payload = await compute(section, params);
   cache.set(key, { payload, at: Date.now(), inflight: null });
   evictOldest();
   return { payload, cacheAgeMs: 0 };
@@ -153,7 +134,7 @@ export async function GET(req) {
   const denied = assertAdmin(req);
   if (denied) return denied;
 
-  if (!isConfigured) {
+  if (!fixtureEnabled() && !isConfigured) {
     console.error(
       "[analytics] NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY is not set.",
     );
@@ -163,16 +144,16 @@ export async function GET(req) {
   const parsed = parseParams(new URL(req.url));
   if (parsed.error) return Response.json({ error: parsed.error }, { status: 400 });
 
-  const { params, refresh } = parsed;
-  const key = JSON.stringify(params);
+  const { section, params, refresh } = parsed;
+  const key = JSON.stringify([section, params]);
 
   try {
-    const { payload, cacheAgeMs } = await load(key, params, refresh);
+    const { payload, cacheAgeMs } = await load(key, section, params, refresh);
     return Response.json({ ...payload, cacheAgeMs });
   } catch (err) {
-    // The real message names a table and can carry query detail; log it, don't
-    // ship it. The admin page surfaces `error` verbatim.
-    console.error("[analytics] query failed:", err);
+    // The real message can carry query detail; log it, don't ship it. The
+    // admin page shows `error` as is.
+    console.error(`[analytics] ${section} failed:`, err);
     return Response.json({ error: "query_failed" }, { status: 503 });
   }
 }

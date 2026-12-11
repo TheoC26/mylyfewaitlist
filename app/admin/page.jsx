@@ -95,8 +95,13 @@ export default function AdminPage() {
       setError("");
     } catch (e) {
       setError(e.message);
-      setAuthed(false);
-      sessionStorage.removeItem("mylyfe_admin_secret");
+      // Only a rejected secret signs you out. If the API server is just
+      // unreachable, the analytics tab, which this app serves itself, still
+      // works, and that's what a local fixture preview relies on.
+      if (e.message === "Wrong secret.") {
+        setAuthed(false);
+        sessionStorage.removeItem("mylyfe_admin_secret");
+      }
     }
   }, [api]);
 
