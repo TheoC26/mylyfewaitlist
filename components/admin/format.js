@@ -1,18 +1,4 @@
-/**
- * Formatters and the dashboard's two mark colors.
- *
- * There is no categorical palette here on purpose. Every chart on the Overview
- * tab is single-series or one entity measured two ways, so identity never rests
- * on hue. The two tones differ by lightness, a delta E of about 37 for normal
- * and color-blind vision, and the second series also carries a dash pattern
- * and a direct label.
- *
- * Both tones clear 3:1 against white. gray-400, #9ca3af, is only 2.54:1, so it
- * stays on text and grid lines and never carries data.
- */
-
-export const INK = "#111111";
-export const INK_2 = "#6b7280";
+/** Formatters for the admin console. Colors live in app/admin/admin.css. */
 
 /** What a number shows when there is nothing to divide by. Never "0%". */
 export const NO_DATA = "no data";
@@ -37,6 +23,9 @@ export const pct = (value, places = 1) =>
 
 export const dec = (value, places = 1) =>
   missing(value) ? NO_DATA : Number(value).toFixed(places);
+
+/** An average: whole from 10 up, one decimal below, where it matters. */
+export const avg = (value) => (Number(value) >= 10 ? num(Math.round(value)) : dec(value, 1));
 
 /** Axis tick for a 0..1 ratio. */
 export const pctTick = (value) => `${Math.round(value * 100)}%`;
@@ -83,3 +72,9 @@ export const relativeTime = (iso, nowMs = Date.now()) => {
   if (minutes < 60) return `${minutes}m ago`;
   return `${Math.round(minutes / 60)}h ago`;
 };
+
+/** Local hour 0..23 as "7 pm". */
+export const hourLabel = (h) => `${h % 12 || 12} ${h < 12 ? "am" : "pm"}`;
+
+/** A ratio in words people use: 0.12 becomes "1 in 8". */
+export const oneIn = (rate) => (missing(rate) || rate <= 0 ? null : `1 in ${Math.round(1 / rate)}`);

@@ -1,5 +1,7 @@
+import "./admin.css";
+
 export const metadata = {
-  title: "Admin — MyLyfe",
+  title: "Admin | MyLyfe",
   robots: { index: false, follow: false },
 };
 
