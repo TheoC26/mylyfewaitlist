@@ -1,4 +1,5 @@
 import { headers } from "next/headers";
+import { after } from "next/server";
 import CircleJoinActions from "@/components/CircleJoinActions";
 import {
   circleHex,
@@ -9,6 +10,7 @@ import {
   washHex,
 } from "@/lib/circleLink";
 import { NO_PHOTO_FILL, placeFaces } from "@/lib/faceLayout";
+import { recordLinkView } from "@/lib/linkAnalytics";
 
 // Goes through /download so Instagram's in-app browser gets its way out.
 const GET_APP = "/download";
@@ -47,6 +49,16 @@ export async function generateMetadata({ params }) {
 export default async function CircleLinkPage({ params }) {
   const { code } = await params;
   const link = await loadCircleLink(code);
+  const ua = (await headers()).get("user-agent") ?? "";
+
+  // Counted after the response is sent, so the page never waits on it.
+  after(() =>
+    recordLinkView({
+      code,
+      ua,
+      status: !link ? "error" : link.status === "closed" ? "closed" : link.status === "full" ? "full" : "live",
+    }),
+  );
 
   if (!link || link.status === "closed") {
     return (
@@ -107,7 +119,7 @@ export default async function CircleLinkPage({ params }) {
           circleName={circle.name}
           color={circleHex(circle.color)}
           ink={inkHex(circle.color)}
-          platform={platformOf((await headers()).get("user-agent") ?? "")}
+          platform={platformOf(ua)}
         />
       )}
     </Shell>

@@ -70,8 +70,14 @@ const Privacy = () => {
               while you are recording, and never in the background.
             </li>
             <li>
-              We do not sell your data, show you ads, or use any advertising or
-              analytics trackers.
+              We do not sell your data, show you ads, or use advertising
+              trackers.
+            </li>
+            <li>
+              We record how the app is used, such as which screens people
+              reach and which features they use, with one analytics provider,
+              PostHog. It never sees your videos, your messages, your contacts
+              or your phone number, and you can switch it off in Settings.
             </li>
             <li>
               Deleting your account deletes your videos and your profile from
@@ -228,7 +234,61 @@ const Privacy = () => {
           </li>
         </UL>
 
-        <H3>e. Our website</H3>
+        <H3>e. How we measure how the app is used</H3>
+        <P>
+          We want to know which parts of {SERVICE_NAME} work and which
+          don&apos;t, so the app keeps a record of what you do in it, but not
+          what you say or show. For example: that you opened the app, finished
+          a step of sign-up, posted a moment, sent a nudge or a message, opened
+          your monthly recap, or turned a notification on. Our server records
+          some of the same kinds of things, such as a clip finishing posting or
+          a streak going up.
+        </P>
+        <UL>
+          <li>
+            <strong>Where it goes.</strong> These records are sent to PostHog,
+            an analytics provider that stores them for us in the United States.
+          </li>
+          <li>
+            <strong>What each record carries.</strong> Your account ID, the app
+            version, your phone&apos;s operating system and model, your time
+            zone, your age bracket such as 16 to 17 rather than your birthday,
+            and a few details about the action, such as which screen it
+            happened on or how long a video was. Before you have an account,
+            records carry a random ID instead, which is linked to your account
+            when you sign up.
+          </li>
+          <li>
+            <strong>What is never sent.</strong> Your name, username, phone
+            number, birthday, profile photo, the content of your videos or
+            photos, the text of your messages or nudges, your contacts, or your
+            location. We do not record your screen or where you tap. We ask
+            PostHog not to work out a location from your IP address and not to
+            keep the IP address.
+          </li>
+          <li>
+            <strong>Testing changes.</strong> We sometimes show different
+            versions of a feature to different people, for example two
+            versions of a sign-up screen, to see which works better. Which
+            version you saw is recorded the same way.
+          </li>
+          <li>
+            <strong>Switching it off.</strong> Turn off Share Usage Analytics in
+            the app under Settings, then User Settings. The app and our server
+            then stop sending anything about you to PostHog.
+          </li>
+        </UL>
+        <P>
+          Separately from PostHog, our own database keeps a record of the days
+          you open the app, and it already holds what you do in the Service
+          itself, such as your posts, streak, friends and messages. We use
+          these in aggregate, to count things like how many people use{" "}
+          {SERVICE_NAME} each day and how many come back, whether or not
+          analytics is switched on. They stay in our systems and are deleted
+          with your account.
+        </P>
+
+        <H3>f. Our website</H3>
         <P>
           If you join the waitlist on our website, we collect the email address
           you submit and store it in our database, and in a private Google
@@ -251,6 +311,16 @@ const Privacy = () => {
           {CONTACT_EMAIL}. Videos are deleted when you ask us to remove them,
           when we decline to publish them, or when we no longer need them.
         </P>
+        <P>
+          If you open an invite link to a circle on our website, our server
+          counts the visit and notes the kind of device, such as an iPhone or
+          a computer, and, if the link opened inside another app such as
+          Instagram, which app. It also notes whether you tapped to join or to
+          get the app. We do not set cookies or store anything in your browser
+          for this, and the counts carry no IP address and no identifier that
+          could link two visits or link a visit to you. They are sent to
+          PostHog in that form.
+        </P>
 
         <H2>3. What we do not collect</H2>
         <P>
@@ -267,8 +337,10 @@ const Privacy = () => {
             turn it on.
           </li>
           <li>
-            We do not use advertising identifiers, ad networks, or third-party
-            analytics or tracking SDKs in the app.
+            We do not use advertising identifiers or ad networks, and nothing in
+            the app tracks you across other companies&apos; apps or websites.
+            The one analytics service we use, PostHog, is described in section
+            2(e), and you can switch it off.
           </li>
           <li>
             We do not use cookies, web beacons, or pixels for tracking or
@@ -307,6 +379,10 @@ const Privacy = () => {
           <li>
             To keep the Service working, diagnose problems, and prevent abuse.
           </li>
+          <li>
+            To understand how people use the Service, find what isn&apos;t
+            working, and test changes, as described in section 2(e).
+          </li>
           <li>To respond to reports of objectionable content or conduct.</li>
           <li>To comply with the law.</li>
         </UL>
@@ -343,6 +419,10 @@ const Privacy = () => {
           <li>
             <strong>Resend</strong> — delivery of our waitlist and launch
             emails.
+          </li>
+          <li>
+            <strong>PostHog</strong>, product analytics, in the United States.
+            See section 2(e).
           </li>
         </UL>
 
@@ -417,7 +497,12 @@ const Privacy = () => {
           <li>your weekly recaps;</li>
           <li>your reactions, including any photo reactions you sent;</li>
           <li>your profile photo;</li>
-          <li>your friend connections.</li>
+          <li>your friend connections;</li>
+          <li>the record of which days you opened the app;</li>
+          <li>
+            the usage records about you held by PostHog, which we ask PostHog to
+            delete as part of the same process.
+          </li>
         </UL>
         <P>
           These are removed from both our database and our file storage. To be
@@ -530,7 +615,8 @@ const Privacy = () => {
           delivering the Service), <strong>consent</strong> (contacts access,
           location, push notifications — each withdrawable at any time),{" "}
           <strong>legitimate interests</strong> (keeping the Service secure and
-          preventing abuse), and <strong>legal obligation</strong> where
+          preventing abuse, and understanding how the Service is used so we can
+          improve it, which you can switch off in Settings at any time), and <strong>legal obligation</strong> where
           applicable.
         </P>
         <P>

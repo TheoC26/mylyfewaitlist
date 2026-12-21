@@ -1,17 +1,7 @@
-/**
- * Formatters and the dashboard's two mark colors.
- *
- * There is no categorical palette here on purpose. Every chart on the Overview
- * tab is either single-series or one entity measured two ways, so identity never
- * rests on hue: the two tones differ by lightness (normal-vision and CVD ΔE ~37),
- * and the second series additionally carries a dash pattern and a direct label.
- *
- * Both tones clear 3:1 against white. gray-400 (#9ca3af) does not (2.54:1), so it
- * stays on text and grid lines and is never used to carry data.
- */
+/** Formatters for the admin console. Colors live in app/admin/admin.css. */
 
-export const INK = "#111111";
-export const INK_2 = "#6b7280";
+/** What a number shows when there is nothing to divide by. Never "0%". */
+export const NO_DATA = "no data";
 
 const COMPACT = new Intl.NumberFormat("en-US", {
   notation: "compact",
@@ -19,32 +9,34 @@ const COMPACT = new Intl.NumberFormat("en-US", {
 });
 const FULL = new Intl.NumberFormat("en-US");
 
-/** Axis ticks and anywhere space is tight: 41022 -> "41K". */
-export const compact = (value) =>
-  value == null || !Number.isFinite(Number(value)) ? "—" : COMPACT.format(value);
+const missing = (value) => value == null || !Number.isFinite(Number(value));
+
+/** Axis ticks and anywhere space is tight: 41022 becomes "41K". */
+export const compact = (value) => (missing(value) ? NO_DATA : COMPACT.format(value));
 
 /** Headline numbers, where every digit is the point: "41,022". */
-export const num = (value) =>
-  value == null || !Number.isFinite(Number(value)) ? "—" : FULL.format(value);
+export const num = (value) => (missing(value) ? NO_DATA : FULL.format(value));
 
-/** Ratios arrive as 0..1. A null denominator renders as an em dash, never "0%". */
+/** Ratios arrive as 0..1. A null ratio had an empty denominator. */
 export const pct = (value, places = 1) =>
-  value == null || !Number.isFinite(Number(value))
-    ? "—"
-    : `${(value * 100).toFixed(places)}%`;
+  missing(value) ? NO_DATA : `${(Number(value) * 100).toFixed(places)}%`;
 
 export const dec = (value, places = 1) =>
-  value == null || !Number.isFinite(Number(value))
-    ? "—"
-    : Number(value).toFixed(places);
+  missing(value) ? NO_DATA : Number(value).toFixed(places);
+
+/** An average: whole from 10 up, one decimal below, where it matters. */
+export const avg = (value) => (Number(value) >= 10 ? num(Math.round(value)) : dec(value, 1));
+
+/** Axis tick for a 0..1 ratio. */
+export const pctTick = (value) => `${Math.round(value * 100)}%`;
 
 /**
  * Axis label for a day key.
  *
- * Formats in UTC deliberately. The server buckets days in Eastern time and emits
- * "2026-08-11"; the client parses that as UTC midnight, so reading it back in UTC
- * returns the same calendar day. Using local time here would shift every label by
- * the viewer's offset and print Aug 10 for the launch day.
+ * Formats in UTC on purpose. The database buckets days in the dashboard's
+ * timezone and sends "2026-08-11"; the client parses that as UTC midnight, so
+ * reading it back in UTC returns the same calendar day. Local time here would
+ * shift every label by the viewer's offset.
  */
 const DAY_LABEL = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
@@ -54,56 +46,35 @@ const DAY_LABEL = new Intl.DateTimeFormat("en-US", {
 export const dayLabel = (date) =>
   date instanceof Date ? DAY_LABEL.format(date) : String(date);
 
-/** Day key -> Date. See dayLabel for why this is UTC midnight. */
+/** Day key to Date. See dayLabel for why this is UTC midnight. */
 export const parseDay = (key) => new Date(`${key}T00:00:00Z`);
 
-/**
- * Hour-axis labels, e.g. "2pm", with midnight shown as the date ("Aug 12") so a
- * 24-hour axis reads unambiguously across the day boundary.
- *
- * Unlike dayLabel this formats in the dashboard's timezone, not UTC: hourly
- * buckets carry a real instant, so the local hour has to be derived here rather
- * than pre-baked into the key.
- */
-export function hourLabelFactory(timeZone) {
-  const hour = new Intl.DateTimeFormat("en-US", {
-    timeZone,
-    hour: "numeric",
-    hour12: true,
-  });
-  const day = new Intl.DateTimeFormat("en-US", {
-    timeZone,
-    month: "short",
-    day: "numeric",
-  });
-  const hourOnly = new Intl.DateTimeFormat("en-US", {
-    timeZone,
-    hour: "numeric",
-    hourCycle: "h23",
-  });
-  return (value) => {
-    const date = value instanceof Date ? value : new Date(value);
-    if (Number.isNaN(date.getTime())) return "";
-    return Number(hourOnly.format(date)) === 0
-      ? day.format(date)
-      : hour.format(date).replace(/\s/g, "").toLowerCase();
-  };
-}
-
-/** "+32%" / "−4%" / "—". Unicode minus so digits stay aligned. */
+/** "+32%" or "−32%". A Unicode minus keeps digits aligned. */
 export const delta = (value) => {
-  if (value == null || !Number.isFinite(Number(value))) return "—";
-  const rounded = Number(value.toFixed(1));
+  if (missing(value)) return NO_DATA;
+  const rounded = Number(Number(value).toFixed(1));
   if (rounded === 0) return "no change";
   return rounded > 0 ? `+${rounded}%` : `−${Math.abs(rounded)}%`;
 };
 
+/** Percent change from `prev` to `value`, or null when prev is 0 or missing. */
+export const change = (value, prev) =>
+  missing(value) || missing(prev) || Number(prev) === 0
+    ? null
+    : ((Number(value) - Number(prev)) / Number(prev)) * 100;
+
 export const relativeTime = (iso, nowMs = Date.now()) => {
   const then = new Date(iso).getTime();
-  if (!Number.isFinite(then)) return "—";
+  if (!Number.isFinite(then)) return NO_DATA;
   const seconds = Math.max(0, Math.round((nowMs - then) / 1000));
   if (seconds < 60) return `${seconds}s ago`;
   const minutes = Math.round(seconds / 60);
   if (minutes < 60) return `${minutes}m ago`;
   return `${Math.round(minutes / 60)}h ago`;
 };
+
+/** Local hour 0..23 as "7 pm". */
+export const hourLabel = (h) => `${h % 12 || 12} ${h < 12 ? "am" : "pm"}`;
+
+/** A ratio in words people use: 0.12 becomes "1 in 8". */
+export const oneIn = (rate) => (missing(rate) || rate <= 0 ? null : `1 in ${Math.round(1 / rate)}`);

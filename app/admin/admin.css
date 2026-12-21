@@ -1,0 +1,59 @@
+/* Admin console only. Imported by app/admin/layout.jsx.
+ *
+ * Stripes mean one thing everywhere here: not finished yet, or the part that
+ * is missing. Today's bar, a cohort too young to measure, the people who
+ * haven't done a step. Solid means it happened. */
+.adm {
+  --ink: #161616;
+  --page: #f2f2f4;
+  --mint: #a6f4a2;
+  --lav: #b5a4ff;
+  --violet: #7a5cf5;
+  --muted: #6b6b70;
+  --line: #e5e5e7;
+  color: var(--ink);
+  background: var(--page);
+}
+
+.adm-stripes {
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--stripe, rgba(22, 22, 22, 0.2)) 0 1.5px,
+    transparent 1.5px 6px
+  );
+}
+
+.adm :is(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 2px;
+}
+
+@keyframes adm-rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes adm-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.adm-rise {
+  transform-origin: bottom;
+  animation: adm-rise 600ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  transition:
+    height 450ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 150ms;
+}
+.adm-in {
+  animation: adm-in 350ms ease-out backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adm-rise,
+  .adm-in {
+    animation: none;
+    transition: none;
+  }
+}

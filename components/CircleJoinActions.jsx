@@ -52,6 +52,7 @@ export default function CircleJoinActions({
   }, []);
 
   function openApp() {
+    beacon("join_tapped");
     clearTimeout(waiting.current);
     window.location.href = `mylyfeapp://c/${code}`;
     waiting.current = setTimeout(() => {
@@ -92,6 +93,7 @@ export default function CircleJoinActions({
         </ol>
         <a
           href={GET_APP}
+          onClick={() => beacon("get_app_tapped")}
           className={primary}
           style={{ backgroundColor: color, color: ink }}
         >
@@ -120,7 +122,10 @@ export default function CircleJoinActions({
       </button>
       <button
         type="button"
-        onClick={() => setStep("new")}
+        onClick={() => {
+          beacon("get_app_tapped");
+          setStep("new");
+        }}
         className={secondary}
       >
         Get MyLyfe
@@ -141,4 +146,16 @@ function Step({ n, color, ink, children }) {
       <span>{children}</span>
     </li>
   );
+}
+
+/**
+ * Tells the site which button was tapped. Only the action name is sent, and
+ * sendBeacon survives the page navigating away. See lib/linkAnalytics.js.
+ */
+function beacon(action) {
+  try {
+    navigator.sendBeacon?.("/api/link-event", JSON.stringify({ action }));
+  } catch {
+    // Measurement never gets in the way of joining.
+  }
 }
