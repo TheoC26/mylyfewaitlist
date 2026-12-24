@@ -1,5 +1,11 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // The invite card converts photos with sharp. The Turbopack build traces
+  // sharp's JavaScript but misses its native binary, so it's listed here or
+  // the card fails on Vercel.
+  outputFileTracingIncludes: {
+    "/c/**": ["./node_modules/@img/**/*"],
+  },
   async headers() {
     return [
       {

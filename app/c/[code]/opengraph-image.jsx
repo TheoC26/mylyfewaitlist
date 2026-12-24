@@ -6,6 +6,7 @@ import {
   loadCircleLink,
   washHex,
 } from "@/lib/circleLink";
+import { cardPhoto } from "@/lib/cardPhoto";
 import { NO_PHOTO_FILL, placeFaces } from "@/lib/faceLayout";
 
 // The circle, drawn the way the app draws it.
@@ -22,9 +23,15 @@ export default async function Image({ params }) {
   const open = link && link.status !== "closed" ? link : null;
   const color = circleHex(open?.circle.color ?? "#4D88A0");
   const wash = washHex(color);
+  const photo = await cardPhoto(open?.circle.photo_url, CIRCLE);
   const faces =
-    open && !open.circle.photo_url
-      ? placeFaces(open.circle.members, CIRCLE)
+    open && !photo
+      ? await Promise.all(
+          placeFaces(open.circle.members, CIRCLE).map(async (face) => ({
+            ...face,
+            photo: await cardPhoto(face.person.profile_pic_url, face.size),
+          })),
+        )
       : [];
 
   return new ImageResponse(
@@ -40,10 +47,10 @@ export default async function Image({ params }) {
         fontFamily: "sans-serif",
       }}
     >
-      {open?.circle.photo_url ? (
+      {photo ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={open.circle.photo_url}
+          src={photo}
           width={CIRCLE}
           height={CIRCLE}
           style={{ borderRadius: CIRCLE / 2, objectFit: "cover" }}
@@ -67,12 +74,12 @@ export default async function Image({ params }) {
         >
           {faces.length === 0
             ? initials(open?.circle.name ?? "MyLyfe")
-            : faces.map(({ person, size: d, left, top }) =>
-                person.profile_pic_url ? (
+            : faces.map(({ person, photo: face, size: d, left, top }) =>
+                face ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     key={person.id}
-                    src={person.profile_pic_url}
+                    src={face}
                     width={d}
                     height={d}
                     alt=""
