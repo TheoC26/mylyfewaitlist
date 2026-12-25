@@ -76,7 +76,10 @@ export default function Montage() {
     return () => document.removeEventListener("visibilitychange", seen);
   }, []);
 
-  useFrame(section, ({ box, vh, dt, still }) => {
+  useFrame(section, ({ box, dt, still }) => {
+    // Not the window's height, which changes on a phone as the address bar
+    // comes and goes and would make the words hop.
+    const vh = section.current.firstElementChild.offsetHeight;
     const length = box.height - vh;
     const at = -box.top;
 
@@ -98,7 +101,7 @@ export default function Montage() {
 
     // Both flips happen while this fills the screen, with enough page left
     // for the fade to finish before an edge of it comes into view.
-    const dark = at > vh * 0.12 && at < length - vh * 0.3;
+    const dark = at > vh * 0.12 && at < length - vh * 0.34;
     const el = video.current;
     if (dark !== playing.current) {
       playing.current = dark;
@@ -132,8 +135,11 @@ export default function Montage() {
   };
 
   return (
-    <section ref={section} className="relative h-[350svh] motion-reduce:h-svh">
-      <div className="montage-room sticky top-0 flex h-svh items-center justify-center overflow-hidden">
+    <section
+      ref={section}
+      className="montage-room lights relative h-[350lvh] motion-reduce:h-lvh"
+    >
+      <div className="sticky top-0 flex h-lvh items-center justify-center overflow-hidden">
         <div data-slot="reel" className="montage-frame">
           <div
             ref={frame}
