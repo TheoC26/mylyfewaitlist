@@ -1,12 +1,10 @@
-"use client";
-import Footer from "@/components/Footer";
+import LegalPage, { Caps, H2, H3, Notice, P, UL } from "@/components/site/Legal";
 import {
   ARBITRATION_OPT_OUT_DAYS,
   BUSINESS_ADDRESS,
   CONTACT_EMAIL,
   GOVERNING_STATE,
   INCORPORATION_STATE,
-  LAST_UPDATED,
   LIABILITY_CAP,
   MIN_AGE,
   PROVIDER_LEGAL,
@@ -14,50 +12,12 @@ import {
   VENUE,
 } from "@/lib/legal";
 import Link from "next/link";
-import React from "react";
-
-const H2 = ({ children }) => (
-  <h2 className="text-2xl font-semibold text-gray-900 mb-4 mt-10">
-    {children}
-  </h2>
-);
-
-const H3 = ({ children }) => (
-  <h3 className="text-lg font-semibold text-gray-800 mb-2 mt-6">{children}</h3>
-);
-
-const P = ({ children }) => <p className="mb-4">{children}</p>;
-
-const UL = ({ children }) => (
-  <ul className="list-disc pl-5 mb-4 space-y-2">{children}</ul>
-);
-
-/** All-caps blocks: conspicuousness is a legal requirement for these, not styling. */
-const Caps = ({ children }) => (
-  <p className="mb-4 bg-gray-50 p-4 text-sm border border-gray-200 uppercase leading-relaxed">
-    {children}
-  </p>
-);
 
 const Terms = () => {
   return (
-    <main className="bg-white text-black">
-      <div className="mx-4 mt-4 width-full flex items-center justify-center mb-16">
-        <Link href={"/"} className="text-xl font-bold text-center">
-          MyLyfe
-        </Link>
-      </div>
-
-      <div className="max-w-4xl mx-auto px-4 sm:py-8 mt-0 pb-20">
-        <h1 className="text-4xl font-bold text-gray-900 mb-2">
-          Terms of Service
-        </h1>
-        <p className="text-sm text-gray-600 mb-8">
-          <strong>Last Updated:</strong> {LAST_UPDATED}
-        </p>
-
-        <div className="bg-gray-50 border-l-4 border-yellow-500 p-4 mb-8">
-          <p className="text-sm text-gray-700">
+    <LegalPage title="Terms of Service">
+        <Notice>
+          <p>
             <strong>Please read carefully.</strong> Section 15 contains a{" "}
             <strong>binding arbitration agreement</strong> and a{" "}
             <strong>class action waiver</strong>. They affect how any dispute
@@ -65,7 +25,7 @@ const Terms = () => {
             {ARBITRATION_OPT_OUT_DAYS} days — section 15.6 explains how.
             Sections 12, 13 and 14 limit our liability to you.
           </p>
-        </div>
+        </Notice>
 
         <H2>1. Who you are agreeing with</H2>
         <P>
@@ -79,7 +39,7 @@ const Terms = () => {
         <P>
           By creating an account, or by accessing or using the Service, you
           agree to these Terms and to our{" "}
-          <Link href="/privacy" className="text-blue-600 underline">
+          <Link href="/privacy">
             Privacy Policy
           </Link>
           . If you do not agree, do not use the Service.
@@ -122,7 +82,7 @@ const Terms = () => {
           </li>
           <li>
             Tell us promptly at{" "}
-            <a href={`mailto:${CONTACT_EMAIL}`} className="text-blue-600">
+            <a href={`mailto:${CONTACT_EMAIL}`}>
               {CONTACT_EMAIL}
             </a>{" "}
             if you believe your account has been compromised.
@@ -189,7 +149,7 @@ const Terms = () => {
           </li>
           <li>
             You can also email{" "}
-            <a href={`mailto:${CONTACT_EMAIL}`} className="text-blue-600">
+            <a href={`mailto:${CONTACT_EMAIL}`}>
               {CONTACT_EMAIL}
             </a>{" "}
             at any time.
@@ -218,7 +178,7 @@ const Terms = () => {
           operate, improve, and support the Service, and it ends when you delete
           the content or your account, except for the residual copies described
           in our{" "}
-          <Link href="/privacy" className="text-blue-600 underline">
+          <Link href="/privacy">
             Privacy Policy
           </Link>
           .
@@ -237,10 +197,7 @@ const Terms = () => {
           date you agreed to it. Every submission is reviewed by a person before
           it appears, and you can ask us to take yours down at any time by
           emailing{" "}
-          <a
-            href={`mailto:${CONTACT_EMAIL}`}
-            className="text-blue-600 underline"
-          >
+          <a href={`mailto:${CONTACT_EMAIL}`}>
             {CONTACT_EMAIL}
           </a>
           .
@@ -299,7 +256,7 @@ const Terms = () => {
           recorded in, and a coarse coordinate, so that your weekly recap can
           refer to where you were. What we collect, how coarse it is, and how to
           erase it are set out in our{" "}
-          <Link href="/privacy" className="text-blue-600 underline">
+          <Link href="/privacy">
             Privacy Policy
           </Link>
           . You can withdraw the permission at any time in the app&apos;s
@@ -361,7 +318,7 @@ const Terms = () => {
         <H2>10. Copyright complaints</H2>
         <P>
           If you believe content on the Service infringes your copyright, email{" "}
-          <a href={`mailto:${CONTACT_EMAIL}`} className="text-blue-600">
+          <a href={`mailto:${CONTACT_EMAIL}`}>
             {CONTACT_EMAIL}
           </a>{" "}
           with: identification of the work, identification of the infringing
@@ -447,7 +404,7 @@ const Terms = () => {
         <H3>15.1 Talk to us first</H3>
         <P>
           Before starting any formal proceeding, you agree to email{" "}
-          <a href={`mailto:${CONTACT_EMAIL}`} className="text-blue-600">
+          <a href={`mailto:${CONTACT_EMAIL}`}>
             {CONTACT_EMAIL}
           </a>{" "}
           describing the dispute and what you want, and to give us{" "}
@@ -499,7 +456,7 @@ const Terms = () => {
             {ARBITRATION_OPT_OUT_DAYS} days
           </strong>{" "}
           of first accepting these Terms by emailing{" "}
-          <a href={`mailto:${CONTACT_EMAIL}`} className="text-blue-600">
+          <a href={`mailto:${CONTACT_EMAIL}`}>
             {CONTACT_EMAIL}
           </a>{" "}
           with the subject line &quot;Arbitration Opt-Out&quot; and including
@@ -606,19 +563,14 @@ const Terms = () => {
           the Service and delete your account.
         </P>
 
-        <p className="mt-12 text-gray-600">
+        <p>
           Questions about these Terms? Contact us at{" "}
-          <a
-            href={`mailto:${CONTACT_EMAIL}`}
-            className="text-blue-600 underline"
-          >
+          <a href={`mailto:${CONTACT_EMAIL}`}>
             {CONTACT_EMAIL}
           </a>{" "}
           or write to {PROVIDER_LEGAL}, {BUSINESS_ADDRESS}.
         </p>
-      </div>
-      <Footer />
-    </main>
+    </LegalPage>
   );
 };
 

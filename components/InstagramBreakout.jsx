@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { APP_STORE_URL } from "@/lib/launch";
 import { runEscapeLadder } from "@/lib/escapeInAppBrowser";
+import { AppleLogo } from "@/components/site/icons";
 
 /**
  * Shown only when app/download/page.jsx has already detected an Instagram user
@@ -40,10 +41,12 @@ export default function InstagramBreakout() {
   };
 
   return (
-    <main className="flex min-h-svh flex-col items-center justify-center gap-6 bg-white px-6 text-center">
+    <main className="flex min-h-svh flex-col items-center justify-center bg-white px-5 text-center">
       <div>
-        <h1 className="text-lg font-semibold text-black">Get MyLyfe</h1>
-        <p className="mx-auto mt-2 max-w-xs text-sm text-gray-500">
+        <h1 className="display text-[clamp(2.7rem,12vw,3.8rem)]">
+          Get <b>MyLyfe</b>
+        </h1>
+        <p className="mx-auto mt-4 max-w-xs text-[17px] leading-[1.55] text-[#55555a]">
           Instagram&rsquo;s browser can&rsquo;t open the App Store directly.
         </p>
       </div>
@@ -51,8 +54,9 @@ export default function InstagramBreakout() {
       <a
         href={APP_STORE_URL}
         onClick={handleTap}
-        className="rounded-md bg-black px-8 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2"
+        className="get-app mt-8 w-full max-w-sm"
       >
+        <AppleLogo className="-mt-0.5 h-[19px] w-auto" />
         Open the App Store
       </a>
 
@@ -60,13 +64,13 @@ export default function InstagramBreakout() {
           Deliberately not hidden behind an "if that didn't work" disclosure:
           nothing tells us whether the attempts above succeeded, so the
           instruction has to be readable before the user needs it. */}
-      <p className="mx-auto max-w-xs text-xs leading-relaxed text-gray-400">
+      <p className="mx-auto mt-7 max-w-xs text-[16px] leading-[1.6] text-[#55555a]">
         Still stuck? Tap{" "}
-        <span aria-hidden="true" className="font-semibold text-gray-500">
+        <span aria-hidden="true" className="font-bold text-black">
           &#8943;
         </span>
         <span className="sr-only">the three dots menu</span> at the top right,
-        then <span className="text-gray-500">Open in external browser</span>.
+        then <span className="font-semibold text-black">Open in external browser</span>.
       </p>
     </main>
   );

@@ -1,63 +1,31 @@
-"use client";
-import FAQs from "@/components/FAQs";
 import Footer from "@/components/Footer";
+import Header from "@/components/site/Header";
+import Questions from "@/components/site/Questions";
+import { BASICS, USING } from "@/lib/faqs";
 import { CONTACT_EMAIL } from "@/lib/legal";
-import Image from "next/image";
-import Link from "next/link";
-import React from "react";
 
-const Support = () => {
-  const faqs = [
-    {
-      question: "What is MyLyfe?",
-      answer:
-        "MyLyfe is a new kind of social app that helps people stay connected through real, personal moments. Instead of likes and scrolling, users record short video diaries that are turned into meaningful weekly montages.",
-    },
-    {
-      question: "How does MyLyfe work?",
-      answer:
-        "At the end of each week, MyLyfe reminds you to record your final clip by saying “and that’s MyLyfe.” Then, it compiles your short videos into a simple, authentic montage you can keep private, share with close friends, or post publicly.",
-    },
-    {
-      question: "Who is MyLyfe for?",
-      answer:
-        "MyLyfe is for anyone who wants to feel more connected without the pressure of traditional social media — from college students and families to long-distance friends and couples.",
-    },
-    {
-      question: "Is MyLyfe powered by AI?",
-      answer:
-        "Yes — MyLyfe uses smart editing tools to automatically organize and highlight your week’s most meaningful moments. But at its core, MyLyfe isn’t about technology — it’s about people and genuine connection.",
-    },
-  ];
+export default function Support() {
   return (
-    <main>
-      <div
-        className="mx-4 mt-4 width-full flex itmes-center justify-center mb-16"
-        href={"/"}
-      >
-        <Link href={"/"} className="text-xl font-bold text-center">
-          MyLyfe
-        </Link>
-      </div>
-
-      {/* about page */}
-      <section className=" max-w-5xl mx-auto px-6">
-        <h1 className="text-3xl font-bold mb-5">Support</h1>
-        <p className="text-lg mb-16">
-          If you have any questions or need help, email us at{" "}
-          <a
-            href={`mailto:${CONTACT_EMAIL}`}
-            className="text-blue-600 underline"
-          >
-            {CONTACT_EMAIL}
-          </a>
-          .
+    <>
+      <Header />
+      <main className="mx-auto max-w-[820px] bg-white px-5 pb-[14svh] pt-10 lg:px-10 lg:pt-[9vh]">
+        <h1 className="display text-[clamp(2.7rem,12vw,3.8rem)] lg:text-[5rem]">
+          Need a <b>hand?</b>
+        </h1>
+        <p className="mt-6 max-w-[33rem] text-[17px] leading-[1.6] text-[#55555a] lg:text-[19px]">
+          Email us and one of us will write back. If something broke, tell us
+          which iPhone you have and what you were doing when it happened.
         </p>
-      </section>
-      <FAQs faqs={faqs} />
+        <a
+          href={`mailto:${CONTACT_EMAIL}`}
+          className="mt-7 inline-block border-b-2 border-black pb-1 text-[20px] font-semibold tracking-[-0.03em] lg:text-[26px]"
+        >
+          {CONTACT_EMAIL}
+        </a>
+        <Questions title="Using the app" items={USING} className="mt-20" />
+        <Questions title="Common questions" items={BASICS} className="mt-16" />
+      </main>
       <Footer />
-    </main>
+    </>
   );
-};
-
-export default Support;
+}
