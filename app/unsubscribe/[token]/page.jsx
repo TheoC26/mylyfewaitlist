@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import Link from "next/link";
 import Footer from "@/components/Footer";
+import Header from "@/components/site/Header";
 
 const API_BASE = (process.env.NEXT_PUBLIC_MYLYFE_API_BASE || "").replace(
   /\/$/,
@@ -45,18 +45,12 @@ export default function UnsubscribePage() {
 
   return (
     <>
-      <main className="min-h-screen bg-white">
-        <div className="mt-4 mb-16 flex items-center justify-center">
-          <Link href="/" className="text-xl font-bold">
-            MyLyfe
-          </Link>
-        </div>
-        <div className="mx-auto max-w-xl px-4 pb-24 sm:px-6">
-          <h1 className="text-3xl font-bold tracking-tight text-black">
-            {copy.title}
-          </h1>
-          <p className="mt-4 text-base text-gray-500">{copy.body}</p>
-        </div>
+      <Header plain />
+      <main className="mx-auto min-h-[70svh] max-w-[640px] bg-white px-5 pb-24 pt-12 lg:pt-20">
+        <h1 className="display text-[clamp(2.2rem,9.4vw,3.2rem)]">
+          {copy.title}
+        </h1>
+        <p className="mt-5 text-[17px] leading-[1.6] text-[#55555a]">{copy.body}</p>
       </main>
       <Footer />
     </>

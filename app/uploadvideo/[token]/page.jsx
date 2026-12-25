@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import Footer from "@/components/Footer";
+import Header from "@/components/site/Header";
 import VideoTrimmer from "@/components/VideoTrimmer";
 import { CONSENT_TEXT_V1, CONSENT_VERSION } from "@/lib/consent";
 
@@ -166,17 +167,9 @@ export default function UploadVideoPage() {
 
   return (
     <>
-      <main className="min-h-screen bg-white">
-        {/* No w-full here: combined with mx-4 that is 100% + 32px, which
-            overflows the viewport and gives the whole page a horizontal
-            scrollbar. flex + justify-center already centers it. */}
-        <div className="mt-4 mb-12 flex items-center justify-center">
-          <Link href="/" className="text-center text-xl font-bold">
-            MyLyfe
-          </Link>
-        </div>
-
-        <div className="mx-auto max-w-xl px-4 pb-24 sm:px-6">
+      <Header plain />
+      <main className="min-h-[70svh] bg-white">
+        <div className="mx-auto max-w-[640px] px-5 pb-24 pt-12 lg:pt-20">
           <Body
             state={state}
             consent={consent}
@@ -274,25 +267,25 @@ function Body({ state, consent, setConsent, busy, progress, error, onUpload }) {
           <p className="text-sm font-semibold text-black">
             We couldn&apos;t use that one.
           </p>
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-[#55555a]">
             {video.moderationNote ||
               "Have another go — something authentic works best."}
           </p>
         </div>
       )}
 
-      <h1 className="text-3xl font-bold tracking-tight text-black sm:text-4xl">
+      <h1 className="display text-[clamp(2.2rem,9.4vw,3.2rem)]">
         You&apos;re {ordinal}. Put yourself on the homepage.
       </h1>
 
-      <p className="mt-4 text-base text-gray-500">
+      <p className="mt-5 text-[17px] leading-[1.6] text-[#55555a]">
         Send us{" "}
         <strong className="font-semibold text-black">1 to 5 seconds</strong> of
         something authentic — you and your friends, a party, a walk home, even
         just dinner. Nothing staged. It goes up alongside everyone else&apos;s.
       </p>
 
-      <p className="mt-2 text-sm text-gray-400">Signed in as {email}</p>
+      <p className="mt-2 text-sm text-[#6b6b70]">Signed in as {email}</p>
 
       <div className="mt-10">
         <VideoTrimmer
@@ -311,11 +304,11 @@ function Body({ state, consent, setConsent, busy, progress, error, onUpload }) {
           onChange={(e) => setConsent(e.target.checked)}
           className="mt-1 h-4 w-4 shrink-0 accent-black"
         />
-        <span className="text-sm text-gray-500">{CONSENT_TEXT_V1}</span>
+        <span className="text-sm text-[#55555a]">{CONSENT_TEXT_V1}</span>
       </label>
 
       {!consent && (
-        <p className="mt-2 text-sm text-gray-400">
+        <p className="mt-2 text-sm text-[#6b6b70]">
           Tick the box above to enable the upload.
         </p>
       )}
@@ -328,10 +321,10 @@ function Body({ state, consent, setConsent, busy, progress, error, onUpload }) {
 function Message({ title, children }) {
   return (
     <div>
-      <h1 className="text-3xl font-bold tracking-tight text-black sm:text-4xl">
+      <h1 className="display text-[clamp(2.2rem,9.4vw,3.2rem)]">
         {title}
       </h1>
-      <p className="mt-4 text-base text-gray-500">{children}</p>
+      <p className="mt-5 text-[17px] leading-[1.6] text-[#55555a]">{children}</p>
     </div>
   );
 }

@@ -1,52 +1,21 @@
-"use client";
-import Footer from "@/components/Footer";
+import LegalPage, { H2, H3, Notice, P, UL } from "@/components/site/Legal";
 import {
   BUSINESS_ADDRESS,
   CONTACT_EMAIL,
   INCORPORATION_STATE,
-  LAST_UPDATED,
   MIN_AGE,
   PROVIDER_LEGAL,
   SERVICE_NAME,
 } from "@/lib/legal";
-import Link from "next/link";
-import React from "react";
-
-const H2 = ({ children }) => (
-  <h2 className="text-2xl font-semibold text-gray-900 mb-4 mt-10">
-    {children}
-  </h2>
-);
-
-const H3 = ({ children }) => (
-  <h3 className="text-lg font-semibold text-gray-800 mb-2 mt-6">{children}</h3>
-);
-
-const P = ({ children }) => <p className="mb-4">{children}</p>;
-
-const UL = ({ children }) => (
-  <ul className="list-disc pl-5 mb-4 space-y-2">{children}</ul>
-);
 
 const Privacy = () => {
   return (
-    <main className="bg-white text-black">
-      <div className="mx-4 mt-4 width-full flex items-center justify-center mb-16">
-        <Link href={"/"} className="text-xl font-bold text-center">
-          MyLyfe
-        </Link>
-      </div>
-      <div className="max-w-4xl mx-auto px-4 sm:py-8 mt-0 pb-20">
-        <h1 className="text-4xl font-bold text-gray-900 mb-2">
-          Privacy Policy
-        </h1>
-        <p className="text-sm text-gray-600 mb-8">
-          <strong>Last Updated:</strong> {LAST_UPDATED}
-        </p>
-
-        <div className="bg-gray-50 border-l-4 border-gray-300 p-5 mb-8">
-          <p className="font-semibold mb-3">The short version</p>
-          <ul className="list-disc pl-5 space-y-1.5 text-sm text-gray-700">
+    <LegalPage title="Privacy Policy">
+        <Notice>
+          <p>
+            <strong>The short version</strong>
+          </p>
+          <ul>
             <li>
               We sign you in with your phone number. We never ask for an email
               address for your account.
@@ -84,7 +53,7 @@ const Privacy = () => {
               our systems.
             </li>
           </ul>
-        </div>
+        </Notice>
 
         <H2>1. Who we are</H2>
         <P>
@@ -96,10 +65,7 @@ const Privacy = () => {
         </P>
         <P>
           You can reach us at any time at{" "}
-          <a
-            href={`mailto:${CONTACT_EMAIL}`}
-            className="text-blue-600 font-medium"
-          >
+          <a href={`mailto:${CONTACT_EMAIL}`}>
             {CONTACT_EMAIL}
           </a>
           .
@@ -426,11 +392,11 @@ const Privacy = () => {
           </li>
         </UL>
 
-        <div className="bg-gray-50 border-l-4 border-gray-400 p-5 mb-4">
-          <p className="font-semibold mb-2">
-            Automated analysis of your videos
+        <Notice>
+          <p>
+            <strong>Automated analysis of your videos</strong>
           </p>
-          <p className="text-sm text-gray-700">
+          <p>
             To assemble your weekly recap, the video you record is transmitted
             to <strong>Google&apos;s Gemini API</strong>, which analyses its
             content automatically in order to select and arrange moments. This
@@ -444,7 +410,7 @@ const Privacy = () => {
             are not comfortable with this, please do not post videos to the
             Service.
           </p>
-        </div>
+        </Notice>
 
         <P>
           We may also disclose information where we are legally required to, for
@@ -559,10 +525,7 @@ const Privacy = () => {
         <P>
           If you are a parent or guardian and believe your child has provided us
           with information, contact us at{" "}
-          <a
-            href={`mailto:${CONTACT_EMAIL}`}
-            className="text-blue-600 font-medium"
-          >
+          <a href={`mailto:${CONTACT_EMAIL}`}>
             {CONTACT_EMAIL}
           </a>{" "}
           and we will remove it.
@@ -625,7 +588,6 @@ const Privacy = () => {
           complaint with the Information Commissioner&apos;s Office at{" "}
           <a
             href="https://ico.org.uk"
-            className="text-blue-600 font-medium"
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -671,10 +633,7 @@ const Privacy = () => {
         <P>
           Questions, requests, or complaints about this policy or your data:
           <br />
-          <a
-            href={`mailto:${CONTACT_EMAIL}`}
-            className="text-blue-600 font-medium"
-          >
+          <a href={`mailto:${CONTACT_EMAIL}`}>
             {CONTACT_EMAIL}
           </a>
           <br />
@@ -682,9 +641,7 @@ const Privacy = () => {
           <br />
           {BUSINESS_ADDRESS}
         </P>
-      </div>
-      <Footer />
-    </main>
+    </LegalPage>
   );
 };
 

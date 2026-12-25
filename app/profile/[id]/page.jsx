@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import { AppleLogo } from "@/components/site/icons";
+import { APP_STORE_URL } from "@/lib/launch";
 
 export default function UserProfileRedirectPage() {
   const { id } = useParams();
@@ -24,37 +26,20 @@ export default function UserProfileRedirectPage() {
   }, [id]);
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-white px-6">
-      {!showFallback ? (
-        <div className="text-center max-w-sm">
-          <h1 className="text-2xl font-bold mb-3">Opening My Lyfe…</h1>
-          <p className="text-gray-500">
-            If nothing happens, we’ll help you install it.
-          </p>
-        </div>
-      ) : (
-        <div className="text-center max-w-sm">
-          <h1 className="text-3xl font-bold mb-3">Get MyLyfe</h1>
-          <p className="text-gray-600 mb-6">
-            View this profile in the MyLyfe app
-          </p>
-
-          <div className="flex flex-col gap-3">
-            <a
-              href="https://apps.apple.com/app/id6758522939"
-              className="w-full rounded-lg bg-black text-white py-3 font-semibold"
-            >
-              Download on the App Store
-            </a>
-
-            {/* <a
-              href="https://play.google.com/store/apps/details?id=com.theo_c.mylyfeapp"
-              className="w-full rounded-lg border border-gray-300 py-3 font-semibold text-gray-900"
-            >
-              Get it on Google Play
-            </a> */}
-          </div>
-        </div>
+    <main className="flex min-h-svh flex-col items-center justify-center bg-white px-5 text-center">
+      <h1 className="display text-[clamp(2.7rem,12vw,3.8rem)]">
+        {showFallback ? "Get" : "Opening"} <b>MyLyfe</b>
+      </h1>
+      <p className="mt-4 max-w-xs text-[17px] leading-[1.55] text-[#55555a]">
+        {showFallback
+          ? "This profile opens in the app."
+          : "If nothing happens, we’ll help you install it."}
+      </p>
+      {showFallback && (
+        <a href={APP_STORE_URL} className="get-app mt-8 w-full max-w-sm">
+          <AppleLogo className="-mt-0.5 h-[19px] w-auto" />
+          Download for iPhone
+        </a>
       )}
     </main>
   );

@@ -1,12 +1,8 @@
-import React from "react";
-
 export const metadata = {
-  title: "MyLyfe - Support",
-  description: "MyLyfe support",
+  title: "MyLyfe support",
+  description: "Get help with MyLyfe, or email us.",
 };
 
-const Layout = ({ children }) => {
+export default function Layout({ children }) {
   return children;
-};
-
-export default Layout;
+}

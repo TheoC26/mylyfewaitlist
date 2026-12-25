@@ -1,120 +1,762 @@
 @import "tailwindcss";
 
-
-
-.font-outline-2 {
-    -webkit-text-stroke: 2px black; /* Adjust color and width as needed */
-    text-stroke: 2px black; /* For broader browser compatibility */
-  }
+html {
+  background: #fff;
+}
 
 body {
-  font-family: var(--font-poppins);
-  box-sizing: border-box;
+  font-family: var(--font-poppins), system-ui, sans-serif;
+  color: #000;
+  -webkit-text-size-adjust: 100%;
 }
 
-/* ── Floating collage ──────────────────────────────────────────────────────
-   Drives components/FloatingCollage.jsx. Ported from the app's Reanimated
-   version; see that file for the correspondence, card tables and video budget.
-
-   Two nested elements rather than one, because `transform` is a single
-   property: a rise animation and a sway animation on the same element would
-   overwrite each other's transform rather than composing. Outer rises, inner
-   sways and carries the rotation.
-
-   Every tunable arrives as a custom property set inline per card. */
-
-@keyframes ml-rise {
-  from {
-    transform: translate3d(0, var(--rise-from), 0);
-  }
-  to {
-    transform: translate3d(0, var(--rise-to), 0);
-  }
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
 }
 
-@keyframes ml-sway {
-  from {
-    transform: translate3d(-7px, 0, 0) rotate(var(--rot));
-  }
-  to {
-    transform: translate3d(7px, 0, 0) rotate(var(--rot));
-  }
+/* ── Type ──────────────────────────────────────────────────────────────────
+   The App Store screenshots set one heavy word against lighter ones. <b>
+   inside .display is that word. */
+.display {
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+.display b {
+  font-weight: 700;
 }
 
-.ml-rise {
+/* ── Header ──────────────────────────────────────────────────────────────── */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: 60px;
+  background: #fff;
+}
+.site-header-plain {
+  border-bottom: 1px solid #e6e6e9;
+}
+.site-link {
+  opacity: 0.62;
+}
+.site-link:hover {
+  opacity: 1;
+}
+.site-get {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 17px;
+  border-radius: 999px;
+  background: #000;
+  color: #fff;
+  font-weight: 600;
+  transition:
+    opacity 200ms,
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    var(--lights);
+}
+.site-get-away {
+  position: absolute;
+  right: 20px;
+  opacity: 0;
+  transform: translateY(-10px);
+  pointer-events: none;
+}
+/* The montage turns the lights down, and the bar goes with them: one switch,
+   one fade, so the two can never be out of step. */
+:root {
+  --lights: background-color 650ms cubic-bezier(0.45, 0, 0.25, 1),
+    color 650ms cubic-bezier(0.45, 0, 0.25, 1);
+}
+.site-header,
+.montage-room {
+  transition: var(--lights);
+}
+.montage-room {
+  background: #fff;
+}
+[data-lights="down"] .site-header,
+[data-lights="down"] .montage-room {
+  background: #000;
+  color: #fff;
+}
+[data-lights="down"] .site-get {
+  background: #fff;
+  color: #000;
+}
+
+/* ── Download button ─────────────────────────────────────────────────────── */
+.get-app {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 58px;
+  padding: 0 30px;
+  border-radius: 999px;
+  background: #000;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.get-app:hover {
+  transform: scale(1.025);
+}
+.get-app:active {
+  transform: scale(0.98);
+}
+
+/* ── Landing: the cards that travel ──────────────────────────────────────── */
+.stage {
+  overflow-x: clip;
+}
+.moment {
   position: absolute;
   top: 0;
-  left: var(--left);
-  width: var(--w);
-  height: var(--h);
-
-  /* svh, NOT vh. On mobile the URL bar showing and hiding changes vh, which
-     recomputes the keyframe mid-flight and makes every card visibly jump.
-     svh is the small-viewport height and stays put. */
-  --rise-from: calc(100svh + 120px);
-  /* Derived per-card from that card's own height rather than a shared constant,
-     so a tall card and a short one both leave the screen cleanly. */
-  --rise-to: calc(-1 * var(--h) - 40px);
-
-  animation: ml-rise var(--rise-dur) linear infinite;
-  /* `phase` in the RN source is described there as standing in for a negative
-     animation delay. Here it literally is one — the card starts mid-flight. */
-  animation-delay: calc(var(--phase) * var(--rise-dur) * -1);
-  will-change: transform;
-}
-
-.ml-sway {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  border-radius: 15px;
+  left: 0;
+  z-index: 5;
   overflow: hidden;
-  background-color: #c9c9c9;
-
-  /* The RN card carries a drop shadow; this one deliberately does not. The
-     15px radius is enough separation against white, and shadows are off the
-     table for this site. */
-
-  /* cubic-bezier(.45,0,.55,1) is quad-in-out, matching Easing.inOut(Easing.quad)
-     in the RN source. NOT the `ease-in-out` keyword — that is
-     cubic-bezier(.25,.1,.25,1), which is asymmetric and reads noticeably
-     different from the app. */
-  animation: ml-sway var(--sway-dur) cubic-bezier(0.45, 0, 0.55, 1) infinite
-    alternate;
+  opacity: 0;
+  pointer-events: none;
+  background-color: #d9d9dd;
   will-change: transform;
 }
 
-/* Reload swaps every card's footage at once. Fading the new batch up from the
-   card's own grey backdrop is what makes that read as a deliberate re-deal
-   rather than as fourteen images glitching. A true crossfade would mean
-   double-mounting every card for half a second, which is not worth it for
-   background decoration. */
-@keyframes ml-swap-in {
-  from {
+/* ── Landing: hero ───────────────────────────────────────────────────────── */
+.hero {
+  padding: 26px 20px 140px;
+}
+.hero-phone {
+  position: relative;
+  z-index: 10;
+  width: 214px;
+  margin: 44px auto 0;
+  transform: rotate(3deg);
+}
+.hero-spot {
+  position: absolute;
+  left: var(--mx);
+  top: var(--my);
+  width: var(--mw);
+  aspect-ratio: 2 / 3;
+  transform: translate(-50%, -50%);
+  visibility: hidden;
+}
+
+/* ── Landing: calendar ───────────────────────────────────────────────────── */
+.day {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 2 / 3;
+  border-radius: 13%/9%;
+  background: #f4f4f6;
+  color: #9a9aa0;
+  font-size: 13px;
+  font-weight: 500;
+}
+/* What a day shows when nothing flies in: reduced motion. */
+.day-still {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+}
+
+/* On a phone the cards fall straight down the middle, behind the words. This
+   is a soft white band between the two: a card pales as it slides under and
+   comes back as it leaves. */
+.veil {
+  position: relative;
+}
+@media (max-width: 1023px) {
+  .veil::before {
+    content: "";
+    position: absolute;
+    inset: -110px -50vw;
+    z-index: -1;
+    background: linear-gradient(
+      rgb(255 255 255 / 0),
+      rgb(255 255 255 / 0.82) 110px calc(100% - 110px),
+      rgb(255 255 255 / 0)
+    );
+    pointer-events: none;
+  }
+}
+/* A small laptop or a tablet on its side: cards still clip the ends of the
+   story's lines, so those keep the band, faded out toward the open side. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  p.veil::before {
+    content: "";
+    position: absolute;
+    inset: -70px -110px -70px -40px;
+    z-index: -1;
+    background: linear-gradient(
+      rgb(255 255 255 / 0),
+      rgb(255 255 255 / 0.82) 70px calc(100% - 70px),
+      rgb(255 255 255 / 0)
+    );
+    mask-image: linear-gradient(to right, #000 calc(100% - 110px), transparent);
+    pointer-events: none;
+  }
+}
+
+/* ── Landing: montage ────────────────────────────────────────────────────── */
+.montage-frame {
+  height: min(74svh, 178vw * 0.86);
+  aspect-ratio: 9 / 16;
+}
+/* A phone has no room beside the frame, so there the words cross over it, one
+   from each side, and the picture dims while they do. */
+.montage-line {
+  position: absolute;
+  top: 50%;
+  left: 20px;
+  width: min(78vw, 420px);
+  font-size: clamp(2.3rem, 10.6vw, 3.4rem);
+  transform: translateY(-50%);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.montage-line + .montage-line {
+  right: 20px;
+  left: auto;
+  text-align: right;
+}
+.montage-dim {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 0.42);
+  opacity: 0;
+  pointer-events: none;
+}
+.montage-sound {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  cursor: pointer;
+}
+
+/* ── Phones ──────────────────────────────────────────────────────────────── */
+.phone {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 420 / 892;
+  border-radius: 15.4% / 7.25%;
+  background: #0b0b0c;
+}
+.phone-screen {
+  position: absolute;
+  inset: 1.01% 2.14%;
+  overflow: hidden;
+  border-radius: 13.7% / 6.3%;
+  background: #000;
+  color: #000;
+  letter-spacing: 0;
+  text-align: left;
+}
+/* The app's liquid glass, as plain white or gray over a blur. */
+.phone-glass {
+  background: rgb(255 255 255 / 0.72);
+  color: #000;
+  backdrop-filter: blur(10px);
+}
+.phone-glass-gray {
+  background: rgb(70 70 74 / 0.5);
+  backdrop-filter: blur(10px);
+}
+.phone-row {
+  display: flex;
+  gap: 26px;
+  margin-top: 44px;
+  padding: 14px 44px 30px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.phone-row::-webkit-scrollbar {
+  display: none;
+}
+.phone-stop {
+  flex: 0 0 min(66vw, 280px);
+  scroll-snap-align: center;
+  will-change: transform;
+}
+
+/* Reactions leave the row under a video and settle on it. --n is which one. */
+.tapped,
+.bubble,
+.bob {
+  animation-duration: 9s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+  animation-delay: calc(var(--n) * 0.9s + 0.6s);
+}
+.tapped {
+  animation-name: tapped;
+}
+@keyframes tapped {
+  0%,
+  5%,
+  100% {
+    transform: scale(1);
+  }
+  2% {
+    transform: scale(1.25);
+  }
+}
+.bubble {
+  animation-name: bubble;
+}
+@keyframes bubble {
+  0% {
+    transform: translate(var(--from-x), var(--from-y)) scale(0.4);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.25, 1.35, 0.4, 1);
+  }
+  2% {
+    opacity: 1;
+  }
+  8%,
+  74% {
+    transform: none;
+    opacity: 1;
+    animation-timing-function: ease-in;
+  }
+  78%,
+  100% {
+    transform: scale(0.7);
     opacity: 0;
   }
-  to {
+}
+.bob {
+  animation-name: bob;
+  animation-duration: 3.4s;
+  animation-timing-function: ease-in-out;
+}
+@keyframes bob {
+  50% {
+    transform: translate(3%, -7%);
+  }
+}
+
+/* The camera, ready then recording, all on one clock. */
+.shutter,
+.shutter-ready,
+.shutter-ring,
+.off-air,
+.on-air,
+.tag,
+.stack {
+  animation-duration: 10s;
+  animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+}
+.shutter {
+  animation-name: shutter;
+}
+@keyframes shutter {
+  0%,
+  34%,
+  86%,
+  100% {
+    transform: scale(1);
+  }
+  37%,
+  83% {
+    transform: scale(1.2);
+  }
+}
+.shutter-ready {
+  animation-name: shutter-ready;
+}
+@keyframes shutter-ready {
+  0%,
+  34%,
+  86%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  37%,
+  83% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+.shutter-ring {
+  animation-name: shutter-ring;
+  animation-timing-function: linear;
+}
+@keyframes shutter-ring {
+  0%,
+  36% {
+    stroke-dashoffset: 100;
+  }
+  84%,
+  99% {
+    stroke-dashoffset: 38;
+  }
+  100% {
+    stroke-dashoffset: 100;
+  }
+}
+.off-air {
+  animation-name: off-air;
+}
+@keyframes off-air {
+  0%,
+  34%,
+  87%,
+  100% {
+    opacity: 1;
+  }
+  36%,
+  84% {
+    opacity: 0;
+  }
+}
+.on-air {
+  animation-name: on-air;
+}
+@keyframes on-air {
+  0%,
+  34%,
+  86%,
+  100% {
+    opacity: 0;
+  }
+  37%,
+  83% {
     opacity: 1;
   }
 }
+/* Who the clip is for, said for a moment after you pick them. */
+.tag {
+  animation-name: tag;
+}
+@keyframes tag {
+  0%,
+  8%,
+  31%,
+  100% {
+    opacity: 0;
+  }
+  11%,
+  28% {
+    opacity: 1;
+  }
+}
+/* The new clip lands on the pile, and the pile gives. */
+.stack {
+  animation-name: stack;
+}
+@keyframes stack {
+  0%,
+  88%,
+  94%,
+  100% {
+    transform: none;
+  }
+  90% {
+    transform: translateY(5%) scale(0.92);
+  }
+}
+/* The hand giving someone a nudge. */
+.poke {
+  animation: poke 2.8s cubic-bezier(0.3, 1.6, 0.6, 1) infinite;
+}
+@keyframes poke {
+  0%,
+  60%,
+  100% {
+    transform: translateX(0);
+  }
+  68%,
+  82% {
+    transform: translateX(32%);
+  }
+  75% {
+    transform: translateX(6%);
+  }
+}
 
-.ml-swap {
-  animation: ml-swap-in 500ms ease-out both;
+/* ── Landing: the pile ───────────────────────────────────────────────────── */
+.pile {
+  position: relative;
+  height: 400px;
+  margin-top: 24px;
+  user-select: none;
+}
+.pile-card,
+.pile-bit {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  will-change: transform;
+}
+.pile-card {
+  width: 92px;
+  aspect-ratio: 2 / 3;
+  border-radius: 14px;
+}
+.pile-bit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #f4f4f6;
+  font-size: 27px;
+  line-height: 1;
+}
+
+/* ── About: footage inside the name ──────────────────────────────────────── */
+.wordmark {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: min(100%, 1360px);
+  margin: 9svh auto 0;
+  aspect-ratio: 3.05;
+  container-type: inline-size;
+  /* The video shows through as a hairline at the very edge. */
+  clip-path: inset(3px);
+}
+.wordmark-type {
+  position: absolute;
+  inset: -1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 4cqw;
+  background: #fff;
+  color: #000;
+  font-size: 27.5cqw;
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  line-height: 1;
+  mix-blend-mode: screen;
+}
+
+/* ── Questions ───────────────────────────────────────────────────────────── */
+.question summary {
+  list-style: none;
+}
+.question summary::-webkit-details-marker {
+  display: none;
+}
+.question-mark {
+  transform: rotate(45deg);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.question[open] .question-mark {
+  transform: none;
+}
+
+/* ── Terms and privacy ───────────────────────────────────────────────────── */
+.legal {
+  font-size: 16px;
+  line-height: 1.7;
+  color: #1d1d1f;
+  overflow-wrap: break-word;
+}
+.legal h2 {
+  margin: 48px 0 14px;
+  scroll-margin-top: 100px;
+  color: #000;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+.legal h3 {
+  margin: 28px 0 8px;
+  color: #000;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.legal p,
+.legal ul {
+  margin-bottom: 16px;
+}
+.legal ul {
+  padding-left: 22px;
+  list-style: disc;
+}
+.legal li + li {
+  margin-top: 8px;
+}
+.legal strong {
+  font-weight: 600;
+}
+.legal a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.legal-notice {
+  margin-top: 32px;
+  padding: 22px 0 6px;
+  border-top: 1px solid #000;
+  border-bottom: 1px solid #000;
+}
+.legal .legal-caps {
+  padding: 18px 20px;
+  border: 1px solid #000;
+  font-size: 14px;
+  text-transform: uppercase;
+}
+
+@media (max-width: 639px) {
+  .pile-extra {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .site-header {
+    height: 72px;
+  }
+  .site-get-away {
+    right: 40px;
+  }
+  .hero {
+    display: flex;
+    align-items: center;
+    height: calc(100svh - 72px);
+    min-height: 600px;
+    max-height: 900px;
+    padding: 0;
+  }
+  .hero-copy {
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 40px 3vh;
+  }
+  .hero-copy > * {
+    max-width: 560px;
+  }
+  .hero-copy > p:first-of-type {
+    max-width: 29rem;
+  }
+  .hero-phone {
+    position: absolute;
+    margin: 0;
+    left: 74.5%;
+    top: 50%;
+    width: clamp(262px, 20.5vw, 306px);
+    transform: translate(-50%, -50%) rotate(5deg);
+  }
+  .hero-spot {
+    left: var(--x);
+    top: var(--y);
+    width: var(--w);
+  }
+  .day {
+    border-radius: 12px;
+    font-size: 15px;
+  }
+  .montage-frame {
+    height: min(80svh, 860px);
+  }
+  .montage-line {
+    left: max(40px, calc(50vw - 600px));
+    width: calc(50vw - max(40px, calc(50vw - 600px)) - 290px);
+    font-size: clamp(2.6rem, 3.9vw, 3.7rem);
+  }
+  .montage-line + .montage-line {
+    right: auto;
+    left: calc(50vw + 290px);
+    text-align: left;
+  }
+  .montage-dim {
+    display: none;
+  }
+  .phone-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2.4vw;
+    max-width: 1240px;
+    margin: 70px auto 0;
+    padding: 0 40px;
+    overflow: visible;
+  }
+  .pile {
+    height: 470px;
+    margin-top: -30px;
+    cursor: grab;
+  }
+  .pile:active {
+    cursor: grabbing;
+  }
+  .pile-card {
+    width: 138px;
+    border-radius: 16px;
+  }
+  .pile-bit {
+    width: 78px;
+    height: 78px;
+    font-size: 38px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* Freeze the stream, but scatter the cards using their own phase value so
-     the result is a pleasing arrangement rather than every card stacked at the
-     start position. FloatingCollage also skips video playback in this mode. */
-  .ml-rise,
-  .ml-sway,
-  .ml-swap {
+  .day-still {
+    opacity: 1;
+  }
+  .montage-room {
+    background: #000;
+    color: #fff;
+  }
+  .montage-line {
+    top: 28%;
+  }
+  .montage-line + .montage-line {
+    top: 72%;
+  }
+  .montage-dim {
+    opacity: 1;
+  }
+  .montage-sound {
+    display: none;
+  }
+  .phone * {
     animation: none;
   }
-  .ml-rise {
-    transform: translate3d(0, calc(var(--phase) * -60svh + 20svh), 0);
+  .on-air {
+    opacity: 0;
   }
-  .ml-sway {
-    transform: rotate(var(--rot));
+  .pile {
+    display: flex;
+    height: auto;
+    justify-content: center;
+    gap: 14px;
+    padding: 50px 0 60px;
+    overflow: hidden;
+  }
+  .pile-card,
+  .pile-bit {
+    position: static;
+    flex-shrink: 0;
+    visibility: visible;
   }
 }

@@ -4,12 +4,15 @@ import "./globals.css";
 const poppins = Poppins({
   variable: "--font-poppins",
   subsets: ["latin"],
-  weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
+  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata = {
-  title: "Join MyLyfe.",
-  description: "The next wave of social media starts here.",
+  metadataBase: new URL("https://mylyfeapp.com"),
+  title: "MyLyfe: your life, a few seconds at a time",
+  description:
+    "A video diary you share with your closest friends. Film the small moments, and get them back as a montage every month. Free on iPhone.",
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }) {
