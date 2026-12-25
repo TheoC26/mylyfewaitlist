@@ -82,7 +82,7 @@ export default function Friends() {
   ];
 
   return (
-    <section className="relative overflow-x-clip pb-[10svh] pt-[16svh] lg:pb-[24svh]">
+    <section className="lights relative overflow-x-clip pb-[10svh] pt-[16svh] lg:pb-[24svh]">
       <div className="mx-auto max-w-[1280px] px-5 lg:grid lg:grid-cols-[auto_minmax(0,27rem)] lg:items-end lg:justify-between lg:gap-16 lg:px-10">
         <h2 className="display text-[clamp(2.7rem,12.4vw,3.8rem)] whitespace-nowrap lg:text-[clamp(4.2rem,7.2vw,6.8rem)]">
           Just for
